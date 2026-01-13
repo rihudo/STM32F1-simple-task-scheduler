@@ -1,0 +1,1 @@
+openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c "program wll_os.bin exit reset 0x08000000"
