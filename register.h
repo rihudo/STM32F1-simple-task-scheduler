@@ -1,7 +1,7 @@
 #ifndef __REGISTER_H__
 #define __REGISTER_H__
 /* 寄存器地址定义 */
-
+#include <stdint.h>
 #define RCC_BASE        0x40021000
 #define GPIOC_BASE      0x40011000
 #define GPIOB_BASE      0x40010C00
@@ -10,6 +10,16 @@
 #define TIMER1_BASE     0x40012C00
 #define USART1_BASE     0x40013800
 #define DMA1_BASE       0x40020000
+#define SYS_TIMER_BASE  0xE000E010
+#define I2C1_BASE       0x40005400
+
+struct SYS_TIMER_REGISTER
+{
+    volatile uint32_t STK_CTRL;
+    volatile uint32_t STK_LOAD;
+    volatile uint32_t STK_VAL;
+    volatile uint32_t STK_CALIB;
+};
 
 /* Address of DMA1 */
 #define DMA1_ISR        *((volatile unsigned int*)DMA1_BASE)
@@ -30,6 +40,30 @@
 #define RCC_CFGR        *((volatile unsigned int*)(RCC_BASE + 0x04))
 #define RCC_APB1RSTR    *((volatile unsigned int*)(RCC_BASE + 0x10))
 #define RCC_AHBENR      *((volatile unsigned int*)(RCC_BASE + 0x14))
+
+struct GPIO_REGISTER
+{
+    volatile uint32_t CRL;
+    volatile uint32_t CRH;
+    volatile uint32_t IDR;
+    volatile uint32_t ODR;
+    volatile uint32_t BSRR;
+    volatile uint32_t BRR;
+    volatile uint32_t LCKR;
+};
+
+struct I2C
+{
+    volatile uint32_t CR1;
+    volatile uint32_t CR2;
+    volatile uint32_t OAR1;
+    volatile uint32_t OAR2;
+    volatile uint32_t DR;
+    volatile uint32_t SR1;
+    volatile uint32_t SR2;
+    volatile uint32_t CCR;
+    volatile uint32_t TRISE;
+};
 
 /* GPIOC寄存器 */
 #define GPIOC_CRL       *((volatile unsigned int*)GPIOC_BASE)
@@ -80,6 +114,7 @@
 #define IOPAEN_BIT      (1 << 2)
 #define TIMER1_BIT      (1 << 11)
 #define USARTEN_BIT     (1 << 14)
+#define SPI1EN_BIT      (1 << 12)
 
 
 #define SPI1_BASE   0x40013000
@@ -106,4 +141,8 @@
 /* interrupt register */
 #define ICSR *((volatile unsigned int*)0xE000ED04) 
 #define SHPR3 *((volatile unsigned int*)0xE000ED20)
+
+#define SYSTICK_CTRL   (*(volatile unsigned int *)0xE000E010)
+#define SYSTICK_LOAD   (*(volatile unsigned int *)0xE000E014)
+#define SYSTICK_VAL    (*(volatile unsigned int *)0xE000E018)
 #endif
