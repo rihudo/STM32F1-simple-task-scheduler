@@ -44,7 +44,7 @@ start_sending_10addr(uint16_t addr, uint8_t is_read) //is_read 为0时候表示�
             send_string("No ACK from slave!\r\n");
             i2c->SR1 &= ~(0b1 << 10);          // 写0清AF
             i2c->CR1 |= (0b1 << 9);            // 发STOP结束本次传输
-            break;
+            return;
         }
     }
     send_string("send addr 4\r\n");
@@ -124,7 +124,7 @@ reset_handler(void)
     // 设置波特率
         // 1. 设置标准模式(选这个) or 快速模式
     i2c->CCR &= ~(0b1 << 15);
-        // 2. 设置波特率为100K: 36M / [(1 + 1) * CCR[11:0]] = 100K 所以CCR[11:0] = 180
+        // 2. 设置波特率为100K: 36M / [(1 + 1) * CCR[11:0]] = 100K 所以CCR[11:0] = 180; 其中1 + 1表示的是高电平与低电平持续时间的比例
     i2c->CCR = ( (i2c->CCR & ~(0xFFF)) | 180 );
         // 3. 设置时钟电源边沿最大上升时间：TRISE=(最大允许上升时间 / T_PCLK1) + 1; TRISE=[1000ns / (1s/36M)] + 1 = 37
     i2c->TRISE = 37;
@@ -145,12 +145,13 @@ reset_handler(void)
         start_sending_10addr(0b1110101010, 1);
         send_data(send_buf++);
         stop_sending();
-#if 0
+        #if 1
         // 读一个数据
         start_sending_10addr(0b1110101010, 0);
         while (!(i2c->SR1 & (0b1 << 6)));
         read_buf = i2c->DR;
-        stop_sending();
+        i2c->CR1 |= 0b1 << 9;        // 直接发 STOP，不等 BTF
+        // stop_sending();
         send_string("Master got: ");
         send_num(read_buf);
         send_string("\r\n");
